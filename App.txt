@@ -1,0 +1,73 @@
+import { useState } from "react";
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BarberShopProvider } from "@/contexts/BarberShopContext";
+import { Header } from "@/components/Header";
+import { Footer } from "@/components/Footer";
+import { AdminPanel } from "@/components/admin/AdminPanel";
+import Home from "./pages/Home";
+import Booking from "./pages/Booking";
+import NotFound from "./pages/NotFound";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/hooks/use-toast";
+
+const queryClient = new QueryClient();
+
+const App = () => {
+  const [showAdminLogin, setShowAdminLogin] = useState(false);
+  const [showAdminPanel, setShowAdminPanel] = useState(false);
+  const [password, setPassword] = useState("");
+
+  const handleAdminClick = () => {
+    setShowAdminLogin(true);
+  };
+
+  const handleAdminLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password === "admin123") {
+      setShowAdminLogin(false);
+      setShowAdminPanel(true);
+      setPassword("");
+    } else {
+      toast({ variant: "destructive", description: "Senha incorreta" });
+    }
+  };
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BarberShopProvider>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <BrowserRouter>
+            <div className="flex flex-col min-h-screen">
+              <Header onAdminClick={handleAdminClick} />
+              <main className="flex-1">
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/booking" element={<Booking />} />
+                  {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </main>
+              <Footer />
+            </div>
+          </BrowserRouter>
+
+          {/* Admin Login Dialog */}
+          <Dialog open={showAdminLogin} onOpenChange={setShowAdminLogin}>
+            <DialogContent>
+              <DialogHeader>
+                <DialogTitle>Acesso Administrativo</DialogTitle>
+              </DialogHeader>
+              <form onSubmit={handleAdminLogin} className="space-y-4">

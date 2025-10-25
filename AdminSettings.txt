@@ -1,0 +1,77 @@
+import { useState, useEffect } from 'react';
+import { useBarberShop, SocialMedia } from '@/contexts/BarberShopContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { toast } from '@/hooks/use-toast';
+import { Plus, Trash2 } from 'lucide-react';
+import { Separator } from '@/components/ui/separator';
+
+export function AdminSettings() {
+  const { settings, updateSettings } = useBarberShop();
+  const [formData, setFormData] = useState(settings);
+  const [socialMedia, setSocialMedia] = useState<SocialMedia[]>(settings.socialMedia || []);
+
+  useEffect(() => {
+    setFormData(settings);
+    setSocialMedia(settings.socialMedia || []);
+  }, [settings]);
+
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, logo: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleBannerUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, banner: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    updateSettings({ ...formData, socialMedia });
+    toast({ description: 'Configurações salvas com sucesso!' });
+  };
+
+  const addSocialMedia = () => {
+    setSocialMedia([...socialMedia, { id: crypto.randomUUID(), name: '', url: '', icon: '' }]);
+  };
+
+  const removeSocialMedia = (id: string) => {
+    setSocialMedia(socialMedia.filter(sm => sm.id !== id));
+  };
+
+  const updateSocialMedia = (id: string, field: keyof SocialMedia, value: string) => {
+    setSocialMedia(socialMedia.map(sm => sm.id === id ? { ...sm, [field]: value } : sm));
+  };
+
+  const handleSocialIconUpload = (id: string, e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        updateSocialMedia(id, 'icon', reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  return (
+    <div className="space-y-6">
+      <form onSubmit={handleSubmit} className="space-y-6">
+        {/* Informações da Empresa */}
+        <Card className="bg-card border-primary/20">

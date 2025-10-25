@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { useBarberShop, Service } from '@/contexts/BarberShopContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Plus, Trash2, Pencil, Upload } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+
+export function AdminServices() {
+  const { services, addService, deleteService } = useBarberShop();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [formData, setFormData] = useState({
+    name: '',
+    description: '',
+    price: '',
+    duration: '',
+    category: '',
+    image: '',
+  });
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, image: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.name || !formData.price || !formData.duration) {
+      toast({ variant: 'destructive', description: 'Preencha todos os campos obrigatórios' });
+      return;
+    }
+
+    addService({
+      name: formData.name,
+      description: formData.description,
+      price: parseFloat(formData.price),
+      duration: parseInt(formData.duration),
+      category: formData.category,
+      image: formData.image,
+    });
+
+    setFormData({
+      name: '',
+      description: '',
+      price: '',

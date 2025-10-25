@@ -1,0 +1,67 @@
+import { useState } from 'react';
+import { useBarberShop } from '@/contexts/BarberShopContext';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from '@/components/ui/dialog';
+import { Plus, Trash2, User, Star } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+import { Switch } from '@/components/ui/switch';
+import { Separator } from '@/components/ui/separator';
+
+export function AdminBarbers() {
+  const { barbers, addBarber, updateBarber, deleteBarber } = useBarberShop();
+  const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [formData, setFormData] = useState({
+    name: '',
+    specialty: '',
+    phone: '',
+    email: '',
+    rating: '5',
+    image: '',
+    workingHours: {
+      '0': [] as string[], // Sunday
+      '1': [] as string[], // Monday
+      '2': [] as string[], // Tuesday
+      '3': [] as string[], // Wednesday
+      '4': [] as string[], // Thursday
+      '5': [] as string[], // Friday
+      '6': [] as string[], // Saturday
+    },
+  });
+  const [newTimeSlot, setNewTimeSlot] = useState<{[key: string]: string}>({
+    '0': '09:00',
+    '1': '09:00',
+    '2': '09:00',
+    '3': '09:00',
+    '4': '09:00',
+    '5': '09:00',
+    '6': '09:00',
+  });
+
+  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setFormData({ ...formData, image: reader.result as string });
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const weekDays = [
+    { key: '0', label: 'Domingo' },
+    { key: '1', label: 'Segunda-feira' },
+    { key: '2', label: 'Terça-feira' },
+    { key: '3', label: 'Quarta-feira' },
+    { key: '4', label: 'Quinta-feira' },
+    { key: '5', label: 'Sexta-feira' },
